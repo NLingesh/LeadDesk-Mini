@@ -1,0 +1,1 @@
+"""LeadDesk Mini application package."""

@@ -1,0 +1,11 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Loader2, LockKeyhole } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import toast from 'react-hot-toast'
+import { Link, useNavigate } from 'react-router-dom'
+import { z } from 'zod'
+import { useAuth } from '../context/AuthContext'
+import { Footer } from '../components/common/Footer'
+const schema = z.object({ email: z.string().email('Enter a valid email'), password: z.string().min(8, 'Password must be at least 8 characters') })
+type Form = z.infer<typeof schema>
+export function LoginPage() { const { login } = useAuth(); const navigate = useNavigate(); const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Form>({ resolver: zodResolver(schema) }); const submit = async (data: Form) => { try { await login(data.email, data.password); toast.success('Welcome back'); navigate('/dashboard') } catch { toast.error('Invalid email or password') } }; return <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-[#09090b]"><main className="grid flex-1 place-items-center p-5"><form onSubmit={handleSubmit(submit)} className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl dark:border-white/10 dark:bg-slate-900"><Link to="/" className="flex items-center gap-2 font-bold"><img src="/logo.svg" className="h-8"/>LeadDesk</Link><LockKeyhole className="mt-10 text-indigo-600"/><h1 className="mt-4 text-2xl font-bold">Welcome back</h1><p className="mt-2 text-sm text-slate-500">Sign in to manage your leads.</p><div className="mt-7 grid gap-4"><label className="grid gap-1.5 text-sm font-medium">Email<input className="input" type="email" {...register('email')}/>{errors.email && <small className="text-rose-500">{errors.email.message}</small>}</label><label className="grid gap-1.5 text-sm font-medium">Password<input className="input" type="password" {...register('password')}/>{errors.password && <small className="text-rose-500">{errors.password.message}</small>}</label><button disabled={isSubmitting} className="mt-2 flex items-center justify-center gap-2 rounded-xl bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-500 disabled:opacity-60">{isSubmitting && <Loader2 size={18} className="animate-spin"/>}Sign in</button></div></form></main><Footer/></div> }
